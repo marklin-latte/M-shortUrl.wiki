@@ -47,6 +47,11 @@ Expired Time : Default 1 days
 
 ## Version 3 : Prevent DDOS
 
+> When someone use api/shortenUrl/{1...100000} ddos the api. the system will break down.
+
+## Version 4 : Basic Load Balance
+
+
 
 
 
