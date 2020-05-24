@@ -21,7 +21,7 @@ Mysql partition is shard to multi table on a machine. the machine disk is risk.
 
 Mysql shard table 
 
-### 3. Web API Must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
+### 3. Web API must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
 
 Because the most work is i/o task.
 
