@@ -25,6 +25,33 @@ Mysql shard table
 
 > The first pressure is in read shorten url.
 
+### Cache process
+
+#### User register a long url.
+
+1. Creating a mapping in mongodb.
+2. Creating a cache in redis. and set an expire time for save cache space.
+
+```
+<string>
+Key: api:shortenUrls:{shortenKey}
+Value: <string> long url
+Expired Time : Default 1 days
+```
+#### User use a shorten url.
+
+1. Checking cache.
+2-1. if cache hit. Returning the result. reset the expire time of cache.
+2-2. if cache miss. find the mongodb and set the cache and expire time.
+3. redirect 302 long url.
+
+## Version 3 : Prevent DDOS
+
+
+
+
+
+ 
 
 
 
