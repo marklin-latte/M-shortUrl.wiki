@@ -9,7 +9,54 @@
 
 #### 1. LongUrl to ShortenUrl
 
-#### 2. Why use Mongodb ? Why don't use MySQL or RDBMS ?
+The shorten strings are generated from 62 characters ([a-z,A-Z,0-9]). With 62 chars we can shorten :
+
+```
+62^1 = 62 url
+62^2 = 3844 url
+...
+62^6 = ~5 billion
+```
+and I think at 62^6 is enough for most shorten system. if not enough, you can get 62^7 or 62^8.
+
+and then we will generate a unique id using base 62. like below example : 
+
+```
+CHARS62 = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+1 => base62 convert => a
+2 => base62 convert => b
+62 => base62 convert => 9
+..
+63 => base 62 convert => aa
+```
+
+**But it is a predictable strings. So I shuffled the CHARS62**
+
+```
+SHUFFLED_CHARS62 = "IkKBsnXz3RVhqcC2E6mwLbGPaTpWeZMvO4iu09SF5QtUjdNoxf7Y1DlHgAyJ8r";
+
+1 => base62 convert => I
+2 => base62 convert => k
+62 => base62 convert => K
+..
+63 => base 62 convert => II
+```
+
+
+
+#### 2. MongoDB Schema
+
+```
+{
+  baseId: <Integer>
+  originUrlUrl: <String>
+  shortenKey: <String>
+  createdAt: <Integer>
+  deletedAt: <Integer>
+}
+```
+
+**Why use MongoDB ?**
 
 > the system will have a big single table.
 
@@ -21,7 +68,7 @@ Mysql partition is shard to multi table on a machine. the machine disk is risk.
 
 Mysql shard table 
 
-### 3. Web API must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
+#### 3. Web API must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
 
 Because the most work is i/o task.
 
