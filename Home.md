@@ -62,11 +62,16 @@ SHUFFLED_CHARS62 = "IkKBsnXz3RVhqcC2E6mwLbGPaTpWeZMvO4iu09SF5QtUjdNoxf7Y1DlHgAyJ
 
 Mongodb is scalable than mysql. 
 
-Why ? Mysql have partition and shard table. Why don't use it ?
+Why ? Mysql have partition and shard table. Why don't use it ? Mysql partition is shard to multi table on a machine. the machine disk is risk. and share table will change the application operation. it mean when you write a 
+select sql. it is like below : 
 
-Mysql partition is shard to multi table on a machine. the machine disk is risk.
+```
+SELECT * FROM TABLE-1
+or
+SELECT * FROM TABLE-2
+```
 
-Mysql shard table 
+You must assign the table.
 
 #### 3. Web API must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
 
