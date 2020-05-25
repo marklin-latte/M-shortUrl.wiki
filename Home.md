@@ -5,7 +5,24 @@
 
 > The version 1 is a basic system. it just can work for requirement. 
 
-### The Version 1 Point
+![](./imgs/shortenUrl-V-1.png)
+
+### Process
+
+#### Registration
+
+1. Post /shortenUrls api.
+2. Encoding the unique ID by base62 parser.
+3. Saving the map of origin url and shorten url in mongoDB.
+4. Return the shortenUrl
+
+#### Redirection
+
+1. Get /shortenUrls/{shortenKey} api.
+2. Finding the origin url on mongoDB.
+3. Redirect 302 to origin url.
+
+### Point
 
 #### 1. LongUrl to ShortenUrl
 
@@ -21,16 +38,48 @@ Mysql partition is shard to multi table on a machine. the machine disk is risk.
 
 Mysql shard table 
 
+#### 3. The Unique ID
+
+There are two method that generate the unique ID.
+
+* MongoDB : get the last ID.
+* Redis : maintain distribute global ID.
+
+I recommand to use Redis. because the performance is more than mongoDB.
+
+**Important !! Don't forget redis have probability of loss data**
+
+So if insert shorten key in mongoDB, and the id is not unique.
+
+Please update the redis unique Id.
+
 ## Version 2 : Cache
 
 > The first pressure is in read shorten url.
 
+![](./imgs/shortenUrl-V-2.png)
+
 ### Cache process
 
-#### User register a long url.
+#### Registration
 
-1. Creating a mapping in mongodb.
-2. Creating a cache in redis. and set an expire time for save cache space.
+1. Post /shortenUrls api for generate shorten url.
+2. Encoding the unique ID by base62 parser. 
+3. Saving the map of origin url and shorten url in mongoDB.
+4. Saving the map in redis cache.
+5. Return the shortenUrl 
+
+#### Redirection
+
+1. Get /shortenUrls/{shortenKey} api.
+2. Finding the origin url on redis cache.
+3-1. Cache hit. 
+3-2. Cache miss. and find the origin url on mongoDB.
+4. Redirect 302 to origin url. 
+
+### Point
+
+#### Redis Cache Formate 
 
 ```
 <string>
@@ -38,12 +87,18 @@ Key: api:shortenUrls:{shortenKey}
 Value: <string> long url
 Expired Time : Default 1 days
 ```
-#### User use a shorten url.
 
-1. Checking cache.
-2-1. if cache hit. Returning the result. reset the expire time of cache.
-2-2. if cache miss. find the mongodb and set the cache and expire time.
-3. redirect 302 long url.
+#### The Order of Save MongoDB and Cache
+
+The mongoDB save (3) must deal with first. 
+
+this is a bad situation example. like below.
+
+1. save redis cache
+2. the system break down.
+3. save mongoDB
+
+the redis cache will have error data. 
 
 ## Version 3 : Prevent DDOS
 
