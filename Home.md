@@ -2,6 +2,7 @@
 ## Definition Requirement
 
 ## Version 1 : Basic
+---
 
 > The version 1 is a basic system. it just can work for requirement. 
 
@@ -11,20 +12,20 @@
 
 #### Registration
 
-1. Post /shortenUrls api.
-2. Encoding the unique ID by base62 parser.
-3. Saving the map of origin url and shorten url in mongoDB.
-4. Return the shortenUrl
+* (1) Post /shortenUrls api.
+* (2) Encoding the unique ID by base62 parser.
+* (3) Saving the map of origin url and shorten url in mongoDB.
+* (4) Return the shortenUrl
 
 #### Redirection
 
-1. Get /shortenUrls/{shortenKey} api.
-2. Finding the origin url on mongoDB.
-3. Redirect 302 to origin url.
+* (1) Get /shortenUrls/{shortenKey} api.
+* (2) Finding the origin url on mongoDB.
+* (3) Redirect 302 to origin url.
 
 ### Point
 
-#### 1. LongUrl to ShortenUrl
+#### Point 1. LongUrl to ShortenUrl
 
 The shorten strings are generated from 62 characters ([a-z,A-Z,0-9]). With 62 chars we can shorten :
 
@@ -59,9 +60,7 @@ SHUFFLED_CHARS62 = "IkKBsnXz3RVhqcC2E6mwLbGPaTpWeZMvO4iu09SF5QtUjdNoxf7Y1DlHgAyJ
 63 => base 62 convert => II
 ```
 
-
-
-#### 2. MongoDB Schema
+#### Point 2. MongoDB Schema
 
 ```
 {
@@ -90,26 +89,27 @@ SELECT * FROM TABLE-2
 
 You must assign the table.
 
-#### 3. Web API must select Non-Blocking Framework. Like NeverBlock、Revactor、NodeJs、Golang
+#### Point 3. Web API Recommand Non-Blocking Framework. 
 
 Because the most work is i/o task.
 
-#### 3. The Unique ID
+Non-Blocking Framework or Language : NeverBlock、Revactor、NodeJs、Golang
+
+#### Point 4. The Unique ID
 
 There are two method that generate the unique ID.
 
 * MongoDB : get the last ID.
 * Redis : maintain distribute global ID.
 
-I recommand to use Redis. because the performance is more than mongoDB.
+I recommand to use Redis. because the performance better than mongoDB.
 
-**Important !! Don't forget redis have probability of loss data**
+**Important !! Don't forget that redis have probability of loss data**
 
-So if insert shorten key in mongoDB, and the id is not unique.
-
-Please update the redis unique Id.
+So if insert shorten key in mongoDB, and the id is not unique. Please update the redis unique Id with the last unique Id in mongoDB.
 
 ## Version 2 : Cache
+---
 
 > The first pressure is in read shorten url.
 
@@ -119,23 +119,23 @@ Please update the redis unique Id.
 
 #### Registration
 
-1. Post /shortenUrls api for generate shorten url.
-2. Encoding the unique ID by base62 parser. 
-3. Saving the map of origin url and shorten url in mongoDB.
-4. Saving the map in redis cache.
-5. Return the shortenUrl 
+* (1) Post /shortenUrls api for generate shorten url.
+* (2) Encoding the unique ID by base62 parser. 
+* (3) Saving the map of origin url and shorten url in mongoDB.
+* (4) Saving the map in redis cache.
+* (5) Return the shortenUrl 
 
 #### Redirection
 
-1. Get /shortenUrls/{shortenKey} api.
-2. Finding the origin url on redis cache.
-3-1. Cache hit. 
-3-2. Cache miss. and find the origin url on mongoDB.
-4. Redirect 302 to origin url. 
+* (1) Get /shortenUrls/{shortenKey} api.
+* (2) Finding the origin url on redis cache.
+* (3-1) Cache hit. 
+* (3-2) Cache miss. and find the origin url on mongoDB.
+* (4) Redirect 302 to origin url. 
 
 ### Point
 
-#### Redis Cache Formate 
+#### Point 1. Redis Cache Formate 
 
 ```
 <string>
@@ -144,21 +144,57 @@ Value: <string> long url
 Expired Time : Default 1 days
 ```
 
-#### The Order of Save MongoDB and Cache
+#### Point 2. The Order of MongoDB and Cache Operation.
 
-The mongoDB save (3) must deal with first. 
+The mongoDB operation must deal with first. 
 
-this is a bad situation example. like below.
+See below. This is a error situation example. 
 
 1. save redis cache
-2. the system break down.
-3. save mongoDB
+2. save mongoDB ( break down ! )
 
 the redis cache will have error data. 
 
 ## Version 3 : Prevent DDOS
 
 > When someone use api/shortenUrl/{1...100000} ddos the api. the system will break down.
+
+![](./imgs/shortenUrl-V-3.png)
+
+### Process
+
+#### Registration
+
+* (1) Post /shortenUrls api for generate shorten url.
+* (2) Encoding the unique ID by base62 parser. 
+* (3) Saving the map of origin url and shorten url in mongoDB.
+* (4) Saving the map in redis cache.
+* (5) Adding the shorten key in bloom filter (redis)
+* (6) Return the shortenUrl 
+
+#### Redirection
+
+* (1) Get /shortenUrls/{shortenKey} api.
+* (2) Checking the shorten key that exist in Bloom Filter.
+* (3-1) Not exist. goto step 4. 
+* (3-2) Exist. execute the cache step. 
+* (4) Redirect 302 or 404 to origin url. 
+
+### Point
+
+#### Point 1. Bloom Filter
+
+Bloom Filter is a data structure. it can check whether or not a key exist in bloom filter.
+
+**What is different between bloom filter and hashtable ?**
+
+If I have data 100 MB, and I put all data in hashtable. and the size at least 100 MB.
+
+If I put all data in bloom filter. and the size at least 5 MB. it mean that I only need 5% space for checking a key that exist.
+
+**But Bloom filter has false positive rate of 1%~2%**
+
+If a key exist in bloom filter, it have 2% misjudgment that the key not exist in bloom filter.
 
 ## Version 4 : Basic Load Balance
 
