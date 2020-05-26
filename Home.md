@@ -66,7 +66,7 @@ SHUFFLED_CHARS62 = "IkKBsnXz3RVhqcC2E6mwLbGPaTpWeZMvO4iu09SF5QtUjdNoxf7Y1DlHgAyJ
 {
   baseId: <Integer>
   originUrlUrl: <String>
-  shortenKey: <String>
+  shortenKey: <String> (Unique Indexes)
   createdAt: <Integer>
   deletedAt: <Integer>
 }
@@ -196,7 +196,34 @@ If I put all data in bloom filter. and the size at least 5 MB. it mean that I on
 
 If a key exist in bloom filter, it have 2% misjudgment that the key not exist in bloom filter.
 
-## Version 4 : Basic Load Balance
+## Version 4 : Basic Distribute System
+
+> The single marchine has limit. it is a basic distribute system for shorten url system.
+
+![](./imgs/shortenUrl-V-4.png)
+
+
+### Point
+
+#### Point 1. Web API Load balance
+
+It is basic web api load balance system. and don't forget the high availability of load balance service.
+
+#### Point 2. MongoDB Sharding
+
+The mongodb schema like below.
+
+```
+{
+  baseId: <Integer>
+  originUrlUrl: <String>
+  shortenKey: <String> (Unique Indexes)
+  createdAt: <Integer>
+  deletedAt: <Integer>
+}
+```
+
+We select the field of `shortenKey` as sharding key. Because it can disperse flow equally for every shard. 
 
 
 
