@@ -1,8 +1,10 @@
 
 ## Definition Requirement
 
+* Registering a origin url and return a shorten url.
+* The length of the shortened path should start from 2 letters and be unique
+
 ## Version 1 : Basic
----
 
 > The version 1 is a basic system. it just can work for requirement. 
 
@@ -109,7 +111,6 @@ I recommand to use Redis. because the performance better than mongoDB.
 So if insert shorten key in mongoDB, and the id is not unique. Please update the redis unique Id with the last unique Id in mongoDB.
 
 ## Version 2 : Cache
----
 
 > The first pressure is in read shorten url.
 
