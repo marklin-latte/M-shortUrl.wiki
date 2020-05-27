@@ -156,7 +156,7 @@ See below. This is a error situation example.
 
 the redis cache will have error data. 
 
-## Version 3 : Prevent DDOS
+## Version 3 : Prevent Cache Miss DDOS
 
 > When someone use api/shortenUrl/{1...100000} ddos the api. the system will break down.
 
